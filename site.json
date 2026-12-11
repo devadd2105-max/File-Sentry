@@ -1,0 +1,208 @@
+{
+ "name": "File-Sentry",
+ "slug": "file-sentry",
+ "repo": "devadd2105-max/File-Sentry",
+ "tagline": "Notices the file changes attackers make to stay on a Linux machine",
+ "banner_tagline": "what changed since the baseline, and why it matters",
+ "summary": "Once in, an attacker leaves something behind to come back: a cron job, a service, an SSH key, a web shell. Ransomware turns hundreds of files into random-looking data at once. File-Sentry compares a Linux machine with a saved baseline and reports those changes, each mapped to MITRE ATT&CK. It is the endpoint layer of a defence-in-depth set. Python 3.10+ with no other packages.",
+ "chips": [
+  "Endpoint",
+  "File integrity",
+  "Persistence",
+  "Ransomware",
+  "Python stdlib only"
+ ],
+ "stats": [
+  {
+   "value": "181/190",
+   "label": "held-out attacks caught",
+   "note": "19 ATT&CK techniques"
+  },
+  {
+   "value": "0/200",
+   "label": "normal days alerted",
+   "note": "updates, rotation, backups"
+  },
+  {
+   "value": "161,667",
+   "label": "real files checked",
+   "note": "its own cloud computer"
+  },
+  {
+   "value": "1/10",
+   "label": "hard cases right",
+   "note": "the limits, shown"
+  }
+ ],
+ "sections": [
+  {
+   "id": "finds",
+   "title": "how it works",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Step",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1. Baseline",
+       "Hash, size, permissions and owner of every file, plus the text of about 40 places attackers use (cron, services, SSH keys, shell start-up files, sudoers). Never the text of `/etc/shadow`"
+      ],
+      [
+       "2. Compare",
+       "What was added, changed, removed or given new permissions, with new lines in persistence files read for downloads, raw connections and runs from temp folders"
+      ],
+      [
+       "3. Keep normal quiet",
+       "Log rotation, package updates, gzip and zip backups and edited documents are low or silent"
+      ],
+      [
+       "4. Ransomware",
+       "10 or more readable files turning into random-looking data with no known header, plus ransom notes, is one high alert (T1486)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "run",
+   "title": "run it",
+   "blocks": [
+    {
+     "type": "code",
+     "lines": [
+      "$ python -m filesentry simulate machine --attack ransomware",
+      "$ python -m filesentry check machine machine.baseline.json.gz",
+      "# a real machine; keep the baseline off it",
+      "$ sudo python -m filesentry baseline / -o /media/usb/baseline.json.gz",
+      "$ sudo python -m filesentry check / /media/usb/baseline.json.gz --format alerts"
+     ]
+    },
+    {
+     "type": "log",
+     "items": [
+      {
+       "tag": "warn",
+       "label": "HIGH",
+       "text": "Cron: new file etc/cron.d/apt-compat. New content downloads a script and runs it (T1053.003)"
+      },
+      {
+       "tag": "warn",
+       "label": "HIGH",
+       "text": "SSH Authorized Keys: 1 new key allowed to sign in (T1098.004)"
+      },
+      {
+       "tag": "warn",
+       "label": "HIGH",
+       "text": "114 files turned into random-looking data, 2 ransom notes (T1486)"
+      },
+      {
+       "tag": "info",
+       "label": "MEDIUM",
+       "text": "Log emptied without being rotated: var/log/auth.log (T1070.002)"
+      },
+      {
+       "tag": "info",
+       "label": "LOW",
+       "text": "14 system programs changed with a package update"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "results",
+   "title": "results",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Held-out test",
+      "Result"
+     ],
+     "rows": [
+      [
+       "Attack days, 19 attacks \u00d7 10",
+       "181 of 190 caught"
+      ],
+      [
+       "Normal days",
+       "0 of 200 with a high or medium alert"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "All 9 misses were attacks done on the same day as a package update, which it reported as part of the update. On its own cloud computer (161,667 files) the audit found the sandbox's real passwordless sudo rule and one false alarm on a comment, which led to a narrower rule; after the fix the held-out results were unchanged. 5,000 damaged inputs ran with **0** errors."
+    }
+   ]
+  },
+  {
+   "id": "limits",
+   "title": "honest limits",
+   "blocks": [
+    {
+     "type": "table",
+     "head": [
+      "Case",
+      "Attack?",
+      "Said"
+     ],
+     "rows": [
+      [
+       "Attacker also edits the baseline",
+       "yes",
+       "nothing"
+      ],
+      [
+       "Service slipped in during a package update",
+       "yes",
+       "low"
+      ],
+      [
+       "Persistence in an unwatched place",
+       "yes",
+       "nothing"
+      ],
+      [
+       "Slow or partial ransomware",
+       "yes",
+       "nothing"
+      ],
+      [
+       "Malware only in memory",
+       "yes",
+       "nothing"
+      ],
+      [
+       "Admin adds a backup cron job",
+       "no",
+       "high"
+      ],
+      [
+       "Owner encrypts 20 files with GPG",
+       "no",
+       "high"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "text": "Keep the baseline where the machine cannot change it. It sees files only, and every change to a persistence place is reported, including your own. **A clean report does not mean the machine is clean.**"
+    }
+   ]
+  },
+  {
+   "id": "safety",
+   "title": "safety",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "File-Sentry only reads files. The practice attacks are harmless: programs are random bytes with an ELF header, commands point at `.example` addresses, and the ransomware is a XOR done by the simulator on its own made-up documents."
+    }
+   ]
+  }
+ ]
+}

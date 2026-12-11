@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File-Sentry: Notices the file changes attackers make to stay on a Linux machine</title>
+<meta name="description" content="Once in, an attacker leaves something behind to come back: a cron job, a service, an SSH key, a web shell. Ransomware turns hundreds of files into random-looking data at once. File-Sentry compares a Linux machine with a saved baseline and reports those changes, each mapped to MITRE ATT&amp;CK. It is the endpoint layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<meta name="author" content="Balamurugan Devadarshan">
+<meta name="theme-color" content="#060b1f">
+<meta property="og:title" content="File-Sentry: Notices the file changes attackers make to stay on a Linux machine">
+<meta property="og:description" content="Once in, an attacker leaves something behind to come back: a cron job, a service, an SSH key, a web shell. Ransomware turns hundreds of files into random-looking data at once. File-Sentry compares a Linux machine with a saved baseline and reports those changes, each mapped to MITRE ATT&amp;CK. It is the endpoint layer of a defence-in-depth set. Python 3.10+ with no other packages.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/terminal.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="who" href="https://devadd2105-max.github.io/"><span class="logo">BD</span><span><b>devadarshan</b>@sec:~/file-sentry</span></a>
+  <nav class="nav" aria-label="On this page"><a href="#finds">how it works</a><a href="#run">run it</a><a href="#results">results</a><a href="#limits">honest limits</a><a href="#safety">safety</a></nav>
+</div></header>
+<main id="main" class="wrap">
+  <div class="term">
+    <div class="tb" aria-hidden="true"><i></i><i></i><i></i><span>~/file-sentry — bash</span></div>
+    <div class="body">
+      <p class="prompt" aria-hidden="true"><b>$</b> ./file-sentry --about<span class="cursor"></span></p>
+      <h1>File-Sentry</h1>
+      <p class="tagline">Notices the file changes attackers make to stay on a Linux machine</p>
+      <p class="summary">Once in, an attacker leaves something behind to come back: a cron job, a service, an SSH key, a web shell. Ransomware turns hundreds of files into random-looking data at once. File-Sentry compares a Linux machine with a saved baseline and reports those changes, each mapped to MITRE ATT&amp;CK. It is the endpoint layer of a defence-in-depth set. Python 3.10+ with no other packages.</p>
+      <ul class="chips" aria-label="ATT&amp;CK techniques and tools"><li>Endpoint</li><li>File integrity</li><li>Persistence</li><li>Ransomware</li><li>Python stdlib only</li></ul>
+      <div class="actions">
+        <a class="btn pri" href="https://github.com/devadd2105-max/File-Sentry">View the code</a>
+        <a class="btn sec" href="#run">Run it</a>
+      </div>
+    </div>
+  </div>
+  <ul class="stats" aria-label="Key results"><li class="stat"><div class="v">181/190</div><div class="l">held-out attacks caught</div><div class="n">19 ATT&amp;CK techniques</div></li><li class="stat"><div class="v">0/200</div><div class="l">normal days alerted</div><div class="n">updates, rotation, backups</div></li><li class="stat"><div class="v">161,667</div><div class="l">real files checked</div><div class="n">its own cloud computer</div></li><li class="stat"><div class="v">1/10</div><div class="l">hard cases right</div><div class="n">the limits, shown</div></li></ul>
+  <section id="finds" aria-labelledby="h-finds"><h2 id="h-finds">how it works</h2><div class="tbl"><table><thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>1. Baseline</td><td>Hash, size, permissions and owner of every file, plus the text of about 40 places attackers use (cron, services, SSH keys, shell start-up files, sudoers). Never the text of <code>/etc/shadow</code></td></tr><tr><td>2. Compare</td><td>What was added, changed, removed or given new permissions, with new lines in persistence files read for downloads, raw connections and runs from temp folders</td></tr><tr><td>3. Keep normal quiet</td><td>Log rotation, package updates, gzip and zip backups and edited documents are low or silent</td></tr><tr><td>4. Ransomware</td><td>10 or more readable files turning into random-looking data with no known header, plus ransom notes, is one high alert (T1486)</td></tr></tbody></table></div></section><section id="run" aria-labelledby="h-run"><h2 id="h-run">run it</h2><pre><code><span class="p">$ </span>python -m filesentry simulate machine --attack ransomware
+<span class="p">$ </span>python -m filesentry check machine machine.baseline.json.gz
+<span class="cm"># a real machine; keep the baseline off it</span>
+<span class="p">$ </span>sudo python -m filesentry baseline / -o /media/usb/baseline.json.gz
+<span class="p">$ </span>sudo python -m filesentry check / /media/usb/baseline.json.gz --format alerts</code></pre><ul class="log"><li><span class="tag warn">HIGH</span><span>Cron: new file etc/cron.d/apt-compat. New content downloads a script and runs it (T1053.003)</span></li><li><span class="tag warn">HIGH</span><span>SSH Authorized Keys: 1 new key allowed to sign in (T1098.004)</span></li><li><span class="tag warn">HIGH</span><span>114 files turned into random-looking data, 2 ransom notes (T1486)</span></li><li><span class="tag info">MEDIUM</span><span>Log emptied without being rotated: var/log/auth.log (T1070.002)</span></li><li><span class="tag info">LOW</span><span>14 system programs changed with a package update</span></li></ul></section><section id="results" aria-labelledby="h-results"><h2 id="h-results">results</h2><div class="tbl"><table><thead><tr><th scope="col">Held-out test</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Attack days, 19 attacks × 10</td><td>181 of 190 caught</td></tr><tr><td>Normal days</td><td>0 of 200 with a high or medium alert</td></tr></tbody></table></div><p>All 9 misses were attacks done on the same day as a package update, which it reported as part of the update. On its own cloud computer (161,667 files) the audit found the sandbox's real passwordless sudo rule and one false alarm on a comment, which led to a narrower rule; after the fix the held-out results were unchanged. 5,000 damaged inputs ran with <strong>0</strong> errors.</p></section><section id="limits" aria-labelledby="h-limits"><h2 id="h-limits">honest limits</h2><div class="tbl"><table><thead><tr><th scope="col">Case</th><th scope="col">Attack?</th><th scope="col">Said</th></tr></thead><tbody><tr><td>Attacker also edits the baseline</td><td>yes</td><td>nothing</td></tr><tr><td>Service slipped in during a package update</td><td>yes</td><td>low</td></tr><tr><td>Persistence in an unwatched place</td><td>yes</td><td>nothing</td></tr><tr><td>Slow or partial ransomware</td><td>yes</td><td>nothing</td></tr><tr><td>Malware only in memory</td><td>yes</td><td>nothing</td></tr><tr><td>Admin adds a backup cron job</td><td>no</td><td>high</td></tr><tr><td>Owner encrypts 20 files with GPG</td><td>no</td><td>high</td></tr></tbody></table></div><div class="callout">Keep the baseline where the machine cannot change it. It sees files only, and every change to a persistence place is reported, including your own. <strong>A clean report does not mean the machine is clean.</strong></div></section><section id="safety" aria-labelledby="h-safety"><h2 id="h-safety">safety</h2><p>File-Sentry only reads files. The practice attacks are harmless: programs are random bytes with an ELF header, commands point at <code>.example</code> addresses, and the ransomware is a XOR done by the simulator on its own made-up documents.</p></section>
+</main>
+<footer><div class="wrap">
+  <span>Built by Balamurugan <b>Devadarshan</b></span>
+  <span><a href="https://devadd2105-max.github.io/">Portfolio</a> · <a href="https://github.com/devadd2105-max/File-Sentry">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>
